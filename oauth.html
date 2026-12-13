@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Connect - DigitalVoro</title><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<nav><a class="brand" href="./"><span class="mark"></span>DigitalVoro</a></nav>
+<h1 id="h">Connecting…</h1>
+<p id="msg" class="lede"></p>
+<p><button id="copy" class="btn" style="display:none;border:0;cursor:pointer">Copy code</button></p>
+<p class="note">This page is used once by DigitalVoro's owner to connect DigitalVoro's own accounts. The one-time code is never shown on screen, stored or sent anywhere by this page; it is removed from the address bar immediately and expires within minutes.</p>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var code = q.get("code") || "", err = q.get("error") || "";
+  history.replaceState(null, "", location.pathname);           // strip the code from the address bar/history
+  var h = document.getElementById("h"), m = document.getElementById("msg"), b = document.getElementById("copy");
+  if (code) {
+    h.textContent = "Code received";
+    m.textContent = "Click Copy code, then paste it into GitHub > digital-products > Actions > Connect platform (step 2) within 5 minutes.";
+    b.style.display = "inline-block";
+    b.onclick = function () {
+      navigator.clipboard.writeText(code).then(function () { b.textContent = "Copied ✓"; },
+        function () { b.textContent = "Copy failed - try again"; });
+    };
+  } else {
+    h.textContent = "No code received";
+    m.textContent = err ? ("The platform said: " + err.replace(/[^\w .-]/g, "")) : "Start again from the authorisation link.";
+  }
+})();
+</script>
+</main></body></html>
