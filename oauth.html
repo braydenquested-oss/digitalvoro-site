@@ -6,7 +6,9 @@
 <nav><a class="brand" href="./"><span class="mark"></span>DigitalVoro</a></nav>
 <h1 id="h">Connecting…</h1>
 <p id="msg" class="lede"></p>
-<p><button id="copy" class="btn" style="display:none;border:0;cursor:pointer">Copy code</button></p>
+<p><input id="codebox" readonly aria-label="One-time code (hidden)" autocomplete="off" spellcheck="false"
+  style="display:none;width:100%;padding:10px;border:1px solid #dfe7e5;border-radius:8px;font:16px monospace;-webkit-text-security:disc;color:#14201e">
+<button id="copy" class="btn" style="display:none;border:0;cursor:pointer;margin-top:10px">Copy code</button></p>
 <p class="note">This page is used once by DigitalVoro's owner to connect DigitalVoro's own accounts. The one-time code is never shown on screen, stored or sent anywhere by this page; it is removed from the address bar immediately and expires within minutes.</p>
 <script>
 (function () {
@@ -17,10 +19,17 @@
   if (code) {
     h.textContent = "Code received";
     m.textContent = "Click Copy code, then paste it into GitHub > digital-products > Actions > Connect platform (step 2) within 5 minutes.";
-    b.style.display = "inline-block";
+    var box = document.getElementById("codebox");
+    box.value = code;                       // shown masked (dots), never as text
+    box.style.display = "block"; b.style.display = "inline-block";
+    function copied(ok) { b.textContent = ok ? "Copied ✓" : "Click the dotted box, press Ctrl+A then Ctrl+C"; }
     b.onclick = function () {
-      navigator.clipboard.writeText(code).then(function () { b.textContent = "Copied ✓"; },
-        function () { b.textContent = "Copy failed - try again"; });
+      box.focus(); box.select(); box.setSelectionRange(0, box.value.length);
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      if (ok) { copied(true); return; }
+      if (navigator.clipboard) navigator.clipboard.writeText(code).then(function () { copied(true); }, function () { copied(false); });
+      else copied(false);
     };
   } else {
     h.textContent = "No code received";
